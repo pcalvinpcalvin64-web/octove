@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OCTOVE — Discover Products You'll Love</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a18;
+    --paper: #f7f5f0;
+    --cream: #ede9e1;
+    --accent: #c9412b;
+    --accent2: #3a6b5c;
+    --muted: #7a7870;
+    --card: #ffffff;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--cream);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: inline-block;
+    margin-bottom: 2px;
+  }
+
+  .search-bar {
+    flex: 1;
+    max-width: 480px;
+    background: var(--paper);
+    border: 1.5px solid var(--cream);
+    border-radius: 100px;
+    padding: 0 1.2rem;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--muted);
+    cursor: text;
+    transition: border-color 0.2s;
+  }
+  .search-bar:hover { border-color: #c0bdb5; }
+  .search-bar input {
+    border: none; background: transparent; outline: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink); flex: 1;
+  }
+  .search-bar svg { flex-shrink: 0; }
+
+  .nav-actions { margin-left: auto; display: flex; gap: 10px; align-items: center; }
+
+  .btn-outline {
+    padding: 8px 18px;
+    border: 1.5px solid var(--ink);
+    border-radius: 100px;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--ink);
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+  }
+  .btn-outline:hover { background: var(--ink); color: white; }
+
+  .btn-fill {
+    padding: 8px 18px;
+    border: 1.5px solid var(--accent);
+    border-radius: 100px;
+    background: var(--accent);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    color: white;
+    transition: opacity 0.15s;
+    text-decoration: none;
+  }
+  .btn-fill:hover { opacity: 0.85; }
+
+  /* HERO BANNER */
+  .hero {
+    background: var(--ink);
+    color: white;
+    text-align: center;
+    padding: 4rem 2rem 3.5rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
+    line-height: 1.15;
+  }
+  .hero p {
+    font-size: 1rem;
+    color: #b0afa8;
+    max-width: 460px;
+    margin: 0 auto 1.8rem;
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 100px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1.2rem;
+  }
+
+  /* CATEGORY PILLS */
+  .cats {
+    display: flex;
+    gap: 8px;
+    padding: 1.4rem 2rem;
+    overflow-x: auto;
+    background: var(--card);
+    border-bottom: 1px solid var(--cream);
+    scrollbar-width: none;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat {
+    padding: 7px 18px;
+    border: 1.5px solid var(--cream);
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+  .cat:hover, .cat.active {
+    background: var(--ink);
+    color: white;
+    border-color: var(--ink);
+  }
+
+  /* MASONRY GRID */
+  .grid-wrap {
+    padding: 2rem;
+    columns: 4;
+    column-gap: 16px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 1200px) { .grid-wrap { columns: 3; } }
+  @media (max-width: 860px)  { .grid-wrap { columns: 2; } }
+  @media (max-width: 520px)  { .grid-wrap { columns: 1; } }
+
+  .pin {
+    break-inside: avoid;
+    background: var(--card);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: border-color 0.2s, transform 0.2s;
+    text-decoration: none;
+    display: block;
+    color: inherit;
+  }
+  .pin:hover {
+    border-color: var(--cream);
+    transform: translateY(-3px);
+  }
+
+  .pin-img {
+    width: 100%;
+    aspect-ratio: auto;
+    display: block;
+    background: var(--cream);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pin-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .pin-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0);
+    display: flex;
+    align-items: flex-end;
+    padding: 12px;
+    transition: background 0.2s;
+  }
+  .pin:hover .pin-overlay { background: rgba(0,0,0,0.18); }
+
+  .shop-btn {
+    background: var(--accent);
+    color: white;
+    padding: 7px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    text-decoration: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+  .pin:hover .shop-btn {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .pin-body { padding: 12px 14px 14px; }
+
+  .pin-cat {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin-bottom: 4px;
+  }
+
+  .pin-title {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+
+  .pin-price {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'Playfair Display', serif;
+  }
+
+  .pin-price span {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 400;
+    font-family: 'DM Sans', sans-serif;
+    margin-left: 4px;
+    text-decoration: line-through;
+  }
+
+  .pin-stars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 6px;
+  }
+  .star { color: #e8a020; font-size: 12px; }
+  .review-count { font-size: 11px; color: var(--muted); margin-left: 2px; }
+
+  /* PLACEHOLDER COLORS for cards without images */
+  .ph1 { background: #e8e3da; }
+  .ph2 { background: #d9e8e3; }
+  .ph3 { background: #e8dcd9; }
+  .ph4 { background: #dde3e8; }
+  .ph5 { background: #e8e3d5; }
+  .ph6 { background: #e3d9e8; }
+
+  .ph-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 20px;
+    text-align: center;
+  }
+  .ph-icon { font-size: 2rem; opacity: 0.4; }
+  .ph-text { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* FOOTER */
+  footer {
+    background: var(--ink);
+    color: #b0afa8;
+    text-align: center;
+    padding: 2.5rem 2rem;
+    margin-top: 3rem;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  footer a { color: #d4d2cc; text-decoration: none; }
+  footer a:hover { color: white; }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: white;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+  .affiliate-notice {
+    background: #2a2a28;
+    border-radius: 8px;
+    padding: 12px 20px;
+    max-width: 600px;
+    margin: 1rem auto 0;
+    font-size: 11px;
+    color: #7a7870;
+    line-height: 1.6;
+  }
+
+  /* SECTION HEADING */
+  .section-head {
+    padding: 1.5rem 2rem 0.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  .section-head h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  .section-head p { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="logo" href="#">
+    OCTOVE<span class="logo-dot"></span>
+  </a>
+  <div class="search-bar">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search products, ideas...">
+  </div>
+  <div class="nav-actions">
+    <a class="btn-outline" href="#">Log in</a>
+    <a class="btn-fill" href="#">Sign up</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <span class="hero-badge">Amazon Affiliate Picks</span>
+  <h1>Find things worth<br>buying.</h1>
+  <p>Curated products from across Amazon — handpicked for quality, value, and style.</p>
+</div>
+
+<div class="cats">
+  <button class="cat active" onclick="filterCat(this,'all')">All picks</button>
+  <button class="cat" onclick="filterCat(this,'home')">Home & Kitchen</button>
+  <button class="cat" onclick="filterCat(this,'tech')">Tech & Gadgets</button>
+  <button class="cat" onclick="filterCat(this,'beauty')">Beauty</button>
+  <button class="cat" onclick="filterCat(this,'fitness')">Fitness</button>
+  <button class="cat" onclick="filterCat(this,'fashion')">Fashion</button>
+  <button class="cat" onclick="filterCat(this,'books')">Books</button>
+  <button class="cat" onclick="filterCat(this,'pets')">Pets</button>
+  <button class="cat" onclick="filterCat(this,'outdoor')">Outdoor</button>
+  <button class="cat" onclick="filterCat(this,'kids')">Kids</button>
+</div>
+
+<div class="section-head">
+  <h2>Trending Now</h2>
+  <p>Updated weekly with fresh finds</p>
+</div>
+
+<div class="grid-wrap" id="grid">
+
+  <!-- PIN 1 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="home">
+    <div class="pin-img ph1" style="height:260px">
+      <div class="ph-label">
+        <div class="ph-icon">🏺</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Home & Kitchen</div>
+      <div class="pin-title">Minimalist Ceramic Vase Set — Modern Home Decor</div>
+      <div class="pin-price">$24.99 <span>$39.99</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(2,847)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 2 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="tech">
+    <div class="pin-img ph4" style="height:200px">
+      <div class="ph-label">
+        <div class="ph-icon">🎧</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Tech & Gadgets</div>
+      <div class="pin-title">Wireless Noise Cancelling Headphones</div>
+      <div class="pin-price">$49.99 <span>$89.99</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★</span><span class="star" style="color:#ddd">★</span>
+        <span class="review-count">(5,120)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 3 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="beauty">
+    <div class="pin-img ph3" style="height:300px">
+      <div class="ph-label">
+        <div class="ph-icon">✨</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Beauty</div>
+      <div class="pin-title">Vitamin C Glow Serum — 30ml, Dermatologist Tested</div>
+      <div class="pin-price">$18.99</div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(9,441)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 4 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="fitness">
+    <div class="pin-img ph2" style="height:240px">
+      <div class="ph-label">
+        <div class="ph-icon">🏋️</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Fitness</div>
+      <div class="pin-title">Adjustable Resistance Bands Set — 5 Levels</div>
+      <div class="pin-price">$22.99 <span>$34.99</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(11,300)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 5 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="home">
+    <div class="pin-img ph5" style="height:220px">
+      <div class="ph-label">
+        <div class="ph-icon">☕</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Home & Kitchen</div>
+      <div class="pin-title">Pour-Over Coffee Maker with Reusable Filter</div>
+      <div class="pin-price">$29.99</div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(4,670)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 6 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="fashion">
+    <div class="pin-img ph6" style="height:320px">
+      <div class="ph-label">
+        <div class="ph-icon">👜</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Fashion</div>
+      <div class="pin-title">Leather Tote Bag — Fits 15" Laptop, Multiple Colors</div>
+      <div class="pin-price">$55.00 <span>$79.00</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★</span><span class="star" style="color:#ddd">★</span>
+        <span class="review-count">(3,892)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 7 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="tech">
+    <div class="pin-img ph1" style="height:200px">
+      <div class="ph-label">
+        <div class="ph-icon">💡</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Tech & Gadgets</div>
+      <div class="pin-title">Smart LED Desk Lamp with USB-C Charging Port</div>
+      <div class="pin-price">$34.99 <span>$49.99</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(6,100)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 8 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="pets">
+    <div class="pin-img ph2" style="height:270px">
+      <div class="ph-label">
+        <div class="ph-icon">🐾</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Pets</div>
+      <div class="pin-title">Self-Cleaning Slicker Brush — All Coat Types</div>
+      <div class="pin-price">$16.99</div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(14,500)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 9 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="outdoor">
+    <div class="pin-img ph3" style="height:230px">
+      <div class="ph-label">
+        <div class="ph-icon">⛺</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Outdoor</div>
+      <div class="pin-title">Ultralight Camping Hammock — 400lb Capacity</div>
+      <div class="pin-price">$39.99 <span>$59.99</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(7,820)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 10 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="books">
+    <div class="pin-img ph5" style="height:280px">
+      <div class="ph-label">
+        <div class="ph-icon">📚</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Books</div>
+      <div class="pin-title">Atomic Habits — James Clear (Paperback)</div>
+      <div class="pin-price">$13.99 <span>$27.00</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(87,000)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 11 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="kids">
+    <div class="pin-img ph4" style="height:210px">
+      <div class="ph-label">
+        <div class="ph-icon">🧩</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Kids</div>
+      <div class="pin-title">Magnetic Tiles Building Set — 60 Pieces, Ages 3+</div>
+      <div class="pin-price">$44.99 <span>$64.99</span></div>
+      <div class="pin-stars">
+        <span class="star">★★★★★</span>
+        <span class="review-count">(22,100)</span>
+      </div>
+    </div>
+  </a>
+
+  <!-- PIN 12 -->
+  <a class="pin" href="YOUR_AMAZON_AFFILIATE_LINK_HERE" target="_blank" rel="noopener" data-cat="beauty">
+    <div class="pin-img ph6" style="height:250px">
+      <div class="ph-label">
+        <div class="ph-icon">🌿</div>
+        <div class="ph-text">Add product image here</div>
+      </div>
+      <div class="pin-overlay"><span class="shop-btn">Shop on Amazon →</span></div>
+    </div>
+    <div class="pin-body">
+      <div class="pin-cat">Beauty</div>
+      <div class="pin-title">Jade Face Roller & Gua Sha Set — Natural Stone</div>
+      <div class="pin-price">$19.99</div>
+      <div class="pin-stars">
+        <span class="star">★★★★</span><span class="star" style="color:#ddd">★</span>
+        <span class="review-count">(5,340)</span>
+      </div>
+    </div>
+  </a>
+
+</div>
+
+<footer>
+  <span class="footer-logo">OCTOVE<span style="display:inline-block;width:6px;height:6px;background:#c9412b;border-radius:50%;margin-left:3px;vertical-align:middle"></span></span>
+  <p>Curated product picks for curious people.</p>
+  <p style="margin-top:6px"><a href="#">About</a> &nbsp;·&nbsp; <a href="#">Categories</a> &nbsp;·&nbsp; <a href="#">Contact</a> &nbsp;·&nbsp; <a href="#">Privacy Policy</a></p>
+  <div class="affiliate-notice">
+    As an Amazon Associate, OCTOVE earns from qualifying purchases. Product prices and availability are accurate as of the date/time indicated and are subject to change. Any price and availability information displayed on Amazon at the time of purchase will apply.
+  </div>
+</footer>
+
+<script>
+function filterCat(btn, cat) {
+  document.querySelectorAll('.cat').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.pin').forEach(pin => {
+    if (cat === 'all' || pin.dataset.cat === cat) {
+      pin.style.display = 'block';
+    } else {
+      pin.style.display = 'none';
+    }
+  });
+}
+</script>
+</body>
+</html>
